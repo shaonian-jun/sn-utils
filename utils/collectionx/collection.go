@@ -1,5 +1,5 @@
 // Package collection 提供切片与 map 的去重、集合运算及结构体转 map 等通用操作。
-package collection
+package collectionx
 
 import (
 	"fmt"

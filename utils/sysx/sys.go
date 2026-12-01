@@ -1,12 +1,12 @@
 // Package sys 提供设备标识、MAC 地址与运行环境探测工具。
-package sys
+package sysx
 
 import (
 	"encoding/json"
 	"runtime"
 	"strings"
 
-	"github.com/shaonian-jun/sn-utils/utils/command"
+	"github.com/shaonian-jun/sn-utils/utils/commandx"
 	"github.com/shaonian-jun/sn-utils/utils/constant"
 	"github.com/shaonian-jun/sn-utils/utils/netx"
 	"github.com/shaonian-jun/sn-utils/utils/stringx"
@@ -16,12 +16,12 @@ import (
 // GetDeviceUuid 获取设备标识，将主板号或者主板序列号作为设备标识
 func GetDeviceUuid() string {
 	var deviceUuid string
-	output, _ := command.Exec(constant.DmidecodeSystemUuid)
+	output, _ := commandx.Exec(constant.DmidecodeSystemUuid)
 	systemUuid := strings.TrimSpace(string(output))
 	deviceUuid = systemUuid
 	//兜底一下
 	if stringx.IsEmpty(deviceUuid) {
-		output, _ = command.Exec(constant.CatBootId)
+		output, _ = commandx.Exec(constant.CatBootId)
 		deviceUuid = strings.TrimSpace(string(output))
 	}
 	return deviceUuid
@@ -35,7 +35,7 @@ func GetDeviceUuid() string {
 func GetDeviceSerialNumber() string {
 	var serialNum string
 	// 尝试获取系统序列号
-	output, _ := command.Exec(constant.DmidecodeSystemSerialNumber)
+	output, _ := commandx.Exec(constant.DmidecodeSystemSerialNumber)
 	serialNum = strings.TrimSpace(string(output))
 	// 如果序列号有效且不是“不可用”，则使用该序列号
 	if !stringx.IsEmpty(serialNum) && serialNum != "N/A" {
@@ -76,7 +76,7 @@ func IsWindows() bool {
 // 该函数通过执行系统命令获取系统制造商信息，并判断是否包含 "vmware"
 // 返回值: bool 类型，如果系统制造商为 VMware，则返回 true，否则返回 false
 func IsVMware() bool {
-	output, err := command.Exec(constant.ManufacturerName)
+	output, err := commandx.Exec(constant.ManufacturerName)
 	// 如果执行命令出错或者没有返回信息，则认为不是 VMware，返回 false
 	if err != nil {
 		return false

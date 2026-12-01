@@ -17,7 +17,7 @@ import (
 
 	"github.com/go-ping/ping"
 	"github.com/shaonian-jun/sn-utils/utils/constant"
-	"github.com/shaonian-jun/sn-utils/utils/validator"
+	"github.com/shaonian-jun/sn-utils/utils/validatorx"
 	"github.com/sirupsen/logrus"
 )
 
@@ -302,7 +302,7 @@ func GetDomainFromUrl(url string) string {
 func HasDomain(url string) bool {
 	domain := GetDomainFromUrl(url)
 	if len(domain) > 0 {
-		return validator.IsValidDomain(domain)
+		return validatorx.IsValidDomain(domain)
 	}
 	return false
 }
@@ -311,7 +311,7 @@ func HasDomain(url string) bool {
 func ContainsIp(url string) bool {
 	domain := GetDomainFromUrl(url)
 	if len(domain) > 0 {
-		return validator.ValidateIp(domain)
+		return validatorx.ValidateIp(domain)
 	}
 	return false
 }

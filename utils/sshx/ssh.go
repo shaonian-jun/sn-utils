@@ -1,5 +1,5 @@
 // Package ssh 封装 SSH 客户端连接与会话管理。
-package ssh
+package sshx
 
 import (
 	"fmt"

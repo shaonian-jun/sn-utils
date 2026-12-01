@@ -1,5 +1,5 @@
 // Package file 提供文件读写、目录操作、ZIP 压缩解压（含路径穿越防护）与文件名校验。
-package file
+package filex
 
 import (
 	"archive/zip"

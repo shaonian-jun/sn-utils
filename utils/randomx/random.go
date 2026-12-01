@@ -1,5 +1,5 @@
 // Package random 提供密码学安全随机数与雪花算法 ID 生成器。
-package random
+package randomx
 
 import (
 	"crypto/rand"

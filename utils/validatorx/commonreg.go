@@ -1,4 +1,4 @@
-package validator
+package validatorx
 
 import "github.com/shaonian-jun/sn-utils/utils/constant"
 

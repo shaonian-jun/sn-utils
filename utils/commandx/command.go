@@ -1,5 +1,5 @@
 // Package command 封装跨平台系统命令执行，支持超时、组合输出与模板参数。
-package command
+package commandx
 
 import (
 	"context"

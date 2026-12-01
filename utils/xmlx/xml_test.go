@@ -1,4 +1,4 @@
-package xml
+package xmlx
 
 import (
 	"os"
