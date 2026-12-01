@@ -1,5 +1,5 @@
 // Package json_util 提供 JSON 与 map/结构体互转及 JSON 文件读写工具。
-package json_util
+package jsonx
 
 import (
 	"bytes"

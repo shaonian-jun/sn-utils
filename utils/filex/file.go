@@ -13,9 +13,11 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/pkg/errors"
 	"github.com/shaonian-jun/sn-utils/utils/constant"
+	"github.com/shaonian-jun/sn-utils/utils/datex"
 	"github.com/sirupsen/logrus"
 )
 
@@ -567,4 +569,9 @@ func IsNonRootPath(path string) bool {
 		return false
 	}
 	return !hasParentDirSegment(path)
+}
+
+func TimeAndRandName() string {
+	timestr := datex.FormatWithTemp(time.Now(), datex.TimeTemplate_YYYYMMDDHHmmSSsss)
+	return timestr
 }
