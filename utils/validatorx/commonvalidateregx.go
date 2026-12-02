@@ -14,6 +14,7 @@ var CommonValidateReg = map[string]string{
 	"PortCheck":                                   "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]{1}|6553[0-5])$",
 	"WordsAndNumber":                              "^[A-Za-z0-9]+$",
 	"SpecialCharactersFileter":                    "\\$|\\`|\\%|\\'",
+	"wn":                                          "^[A-Za-z0-9-_]+$",
 	"wnl":                                         `^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$|^[a-zA-Z0-9_-]+$`,
 	"SqlSensitive":                                constant.SqlSensitive,
 	"Base64":                                      "^[A-Za-z0-9+/]*={0,2}$",
