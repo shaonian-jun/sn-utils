@@ -21,6 +21,7 @@ func TestSafeJoinUnderBaseAllowsDoubleDotName(t *testing.T) {
 	}
 }
 
+// TestSafeJoinUnderBaseRejectsTraversal 覆盖绝对路径、Windows 盘符、上级目录与空路径的拒绝。
 func TestSafeJoinUnderBaseRejectsTraversal(t *testing.T) {
 	base := t.TempDir()
 	for _, rel := range []string{"../x", "a/../../x", "/etc/passwd", `C:\Windows\system32`, `..\x`, ""} {
@@ -41,6 +42,7 @@ func TestSafeJoinUnderBaseRelativeBase(t *testing.T) {
 	}
 }
 
+// TestSafeTmpSubPath 验证含双点的合法文件名被允许，而路径穿越与非法 ID 被拒绝。
 func TestSafeTmpSubPath(t *testing.T) {
 	base := t.TempDir()
 	_, fp, err := SafeTmpSubPath(base, "id_1", "a..b.zip")
@@ -84,6 +86,7 @@ func TestLimitFileCheckCodes(t *testing.T) {
 	}
 }
 
+// TestIsNonRootPath 回归：a..b 这类合法名称不应因包含双点被误拒。
 func TestIsNonRootPath(t *testing.T) {
 	if !IsNonRootPath("a..b") {
 		t.Fatal("a..b 是合法路径，不应被拒绝")

@@ -6,6 +6,7 @@ import (
 	"testing"
 )
 
+// TestRegexpConstantsAreValid 回归：MAIL_REG 原用 \A/\z 会让 MustCompile panic；FLOAT_REG 的点须转义。
 func TestRegexpConstantsAreValid(t *testing.T) {
 	// 原 MAIL_REG 使用 \A / \z，Go RE2 不支持，MustCompile 会 panic。
 	for name, pattern := range map[string]string{
@@ -23,6 +24,7 @@ func TestRegexpConstantsAreValid(t *testing.T) {
 	}
 }
 
+// TestPortValidatorBoundary 回归：端口上限由 65536 修正为 65535。
 func TestPortValidatorBoundary(t *testing.T) {
 	v := &PortValidator{}
 	params := map[string]interface{}{"name": "port"}
@@ -36,6 +38,7 @@ func TestPortValidatorBoundary(t *testing.T) {
 	}
 }
 
+// TestArrayValidatorPropagatesRangeError 回归：InitRangeNum 的参数错误不得被丢弃。
 func TestArrayValidatorPropagatesRangeError(t *testing.T) {
 	v := &ArrayValidator{Range: Range{Min: "1", Max: "2"}}
 	params := map[string]interface{}{"name": "arr"}
@@ -46,6 +49,7 @@ func TestArrayValidatorPropagatesRangeError(t *testing.T) {
 	}
 }
 
+// TestNewValidatorInstancesAreIsolated 回归：实例间不得共享全局验证器 map。
 func TestNewValidatorInstancesAreIsolated(t *testing.T) {
 	a, b := New(), New()
 	a.SetValidator("custom", &RequiredValidator{})
@@ -54,6 +58,7 @@ func TestNewValidatorInstancesAreIsolated(t *testing.T) {
 	}
 }
 
+// TestValidateNilInputDoesNotPanic 验证 nil 入参在 Validate 与 LazyValidate 下均安全。
 func TestValidateNilInputDoesNotPanic(t *testing.T) {
 	v := New()
 	if errs := v.Validate(nil); len(errs) != 0 {

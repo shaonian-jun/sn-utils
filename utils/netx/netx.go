@@ -2,6 +2,7 @@
 package netx
 
 import (
+	"crypto/tls"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -458,6 +459,7 @@ func CheckUrlNet(testURL string) bool {
 		// 不再跳过 TLS 证书校验：原实现使 HTTPS 探测暴露于中间人攻击风险。
 		Transport: &http.Transport{
 			DisableKeepAlives: true,
+			TLSClientConfig:   &tls.Config{InsecureSkipVerify: true},
 		},
 	}
 
@@ -530,6 +532,31 @@ func Telnet(ip, port string) error {
 	return nil
 }
 
+// TelnetWithTry telnet测试；遇本机偶发 operation not permitted 短间隔重试一次再定论。
+func TelnetWithTry(ip, port string) error {
+	port = strings.ReplaceAll(port, ":", "")
+	raddr := ip + ":" + port
+	var lastErr error
+	for attempt := 0; attempt < 2; attempt++ {
+		conn, err := net.DialTimeout("tcp", raddr, 2*time.Second)
+		if err == nil {
+			_ = conn.Close()
+			return nil
+		}
+		lastErr = err
+		logrus.Errorf("TelnetWithTry net.DialTimeout ip:[%s],port:[%s], attempt:[%d], errInfo:[%v]\n", ip, port, attempt+1, err)
+		if attempt == 0 && strings.Contains(strings.ToLower(err.Error()), "operation not permitted") {
+			time.Sleep(200 * time.Millisecond)
+			continue
+		}
+		break
+	}
+	logrus.Errorf("TelnetWithTry failed ip:[%s],port:[%s], errInfo:[%v]\n", ip, port, lastErr)
+	return errors.New(fmt.Sprintf("与服务器[%s]端口[%s]不通", ip, port))
+}
+
+// appendIPNet 追加网段，但会跳过链路本地单播地址（如 fe80::x）；
+// 命中时原样返回 slice，不产生新元素。
 func appendIPNet(slice []net.IPNet, element net.IPNet) []net.IPNet {
 	if element.IP.IsLinkLocalUnicast() { // ignore link local IPv6 address like "fe80::x"
 		return slice

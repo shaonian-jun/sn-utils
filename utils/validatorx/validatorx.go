@@ -48,9 +48,9 @@ const (
 	REGEXFORCRON = `^([\-/\d\*\?,]+)\s+([\-/\d\*\?,]+)\s+([\-/\d\*\?,]+)\s+([\-/\d\*\?,]+)\s+([\-/\d\*\?,A-Za-z]+)\s+([\-/\d\*\?,A-Za-z]+)$`
 )
 
-/****************************************************
- * range 验证错误提示 map
- ****************************************************/
+// 以下三组 map 是 range 校验的英文错误模板，占位符为 [name]/[min]/[max]，
+// 由 formatError 替换后作为错误信息返回。
+// stringErrorMap 是字符串长度 range 校验的英文错误模板。
 var stringErrorMap = map[string]string{
 	"lessThan": "[name] should be less than [max] chars long",
 	"equal":    "[name] should be equal [min] chars long",
@@ -58,6 +58,7 @@ var stringErrorMap = map[string]string{
 	"between":  "[name] should be betwween [min] and [max] chars long",
 }
 
+// numberErrorMap 是数值 range 校验的英文错误模板。
 var numberErrorMap = map[string]string{
 	"lessThan": "[name] should be less than [max]",
 	"equal":    "[name] should be equal [min]",
@@ -65,6 +66,7 @@ var numberErrorMap = map[string]string{
 	"between":  "[name] should be betwween [min] and [max]",
 }
 
+// arrayErrorMap 是数组长度 range 校验的英文错误模板。
 var arrayErrorMap = map[string]string{
 	"lessThan": "array [name] length should be less than [max]",
 	"equal":    "array [name] length should be equal [min]",
@@ -72,10 +74,8 @@ var arrayErrorMap = map[string]string{
 	"between":  "array [name] length should be betwween [min] and [max]",
 }
 
-/****************************************************
- * range 验证错误提示 map
- ****************************************************/
-
+// defaultValidator 是内置验证器注册表，键为 validate 标签名，值为 Validator 实例。
+// New 会按实例复制该表，避免 SetValidator 修改全局 map 而污染其它实例。
 var defaultValidator = map[string]interface{}{
 	"required": &RequiredValidator{},
 	"string":   &StringValidator{},
@@ -91,8 +91,10 @@ var defaultValidator = map[string]interface{}{
 	"strnum":   &StrNumValidator{},
 }
 
+// errorMsg 为预留的按字段名聚合错误信息容器；当前实现未写入，仅保留声明。
 var errorMsg map[string][]string
 
+// goValidator 是校验器实例，持有 validate 标签名、标题标签、验证器表与空结构体跳过开关。
 type goValidator struct {
 	tagName           string
 	skipOnStructEmpty bool
@@ -177,6 +179,8 @@ func (self *goValidator) Validate(s interface{}) (err []error) {
 	return
 }
 
+// validate 递归校验结构体、切片与数组字段，并按 validate 标签逐字段执行验证器。
+// lazyFlag 为真时遇到首个错误即提前返回；syncMap 用于在递归过程中共享状态。
 func (self *goValidator) validate(s interface{}, lazyFlag bool, syncMap *sync.Map, parentKey string) (returnErr []error) {
 	var errArr []error
 	if s == nil {

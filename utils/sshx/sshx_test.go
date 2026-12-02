@@ -28,6 +28,7 @@ func TestClientConfigRequiresKnownHosts(t *testing.T) {
 	}
 }
 
+// TestClientConfigInsecureSkip 验证显式跳过主机密钥校验后回调接受任意主机。
 func TestClientConfigInsecureSkip(t *testing.T) {
 	SetInsecureSkipHostKeyCheck(true)
 	t.Cleanup(func() { SetInsecureSkipHostKeyCheck(false) })
@@ -44,6 +45,7 @@ func TestClientConfigInsecureSkip(t *testing.T) {
 	}
 }
 
+// TestCloseSessionNil 验证传入 nil session 时安全返回 nil。
 func TestCloseSessionNil(t *testing.T) {
 	if err := CloseSession(nil); err != nil {
 		t.Fatalf("CloseSession(nil) = %v, want nil", err)

@@ -6,6 +6,7 @@ import (
 	"testing"
 )
 
+// TestReadJsonFillsModel 回归：ReadJson 必须填充调用方传入的对象，而非解码到临时 interface{}。
 func TestReadJsonFillsModel(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "person.json")
 	data := `{"name":"bjca","age":18,"from":"china"}`
@@ -21,6 +22,7 @@ func TestReadJsonFillsModel(t *testing.T) {
 	}
 }
 
+// TestWriteJsonReturnsIndentError 回归：json.Indent 失败与 nil 数据必须返回错误。
 func TestWriteJsonReturnsIndentError(t *testing.T) {
 	// 非法 JSON 字符串：json.Indent 的错误不能被静默忽略。
 	if err := WriteJson("not-json", filepath.Join(t.TempDir(), "out.json")); err == nil {
@@ -31,6 +33,7 @@ func TestWriteJsonReturnsIndentError(t *testing.T) {
 	}
 }
 
+// TestWriteJsonWritesValidContent 验证合法数据写出非空格式化内容。
 func TestWriteJsonWritesValidContent(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "out.json")
 	if err := WriteJson(map[string]int{"a": 1}, path); err != nil {
@@ -45,6 +48,7 @@ func TestWriteJsonWritesValidContent(t *testing.T) {
 	}
 }
 
+// TestJSONToMapInvalidDoesNotPanic 验证非法 JSON 返回 nil，合法对象数值按 float64 解析。
 func TestJSONToMapInvalidDoesNotPanic(t *testing.T) {
 	if got := JSONToMap("{invalid"); got != nil {
 		t.Fatalf("invalid json should return nil, got %#v", got)
@@ -54,6 +58,7 @@ func TestJSONToMapInvalidDoesNotPanic(t *testing.T) {
 	}
 }
 
+// TestStruct2MapSafe 验证非结构体入参返回空 map，结构体字段按字段名映射。
 func TestStruct2MapSafe(t *testing.T) {
 	if got := Struct2Map(42); len(got) != 0 {
 		t.Fatalf("non-struct should give empty map: %#v", got)
@@ -65,6 +70,7 @@ func TestStruct2MapSafe(t *testing.T) {
 	}
 }
 
+// TestStructToJsonFailureReturnsEmpty 验证不可序列化类型（chan）返回空字符串。
 func TestStructToJsonFailureReturnsEmpty(t *testing.T) {
 	if got := StructToJson(make(chan int)); got != "" {
 		t.Fatalf("expected empty string on marshal failure, got %q", got)

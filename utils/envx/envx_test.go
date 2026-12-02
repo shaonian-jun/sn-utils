@@ -39,6 +39,7 @@ func TestSetGetClearEnv(t *testing.T) {
 	}
 }
 
+// TestEnvironMissingFile 回归：.env 不存在时返回空 map 而非 nil。
 func TestEnvironMissingFile(t *testing.T) {
 	t.Chdir(t.TempDir())
 	// 文件不存在时按空配置处理，不应返回 nil 导致调用方拿不到 map。

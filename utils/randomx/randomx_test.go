@@ -2,6 +2,7 @@ package randomx
 
 import "testing"
 
+// TestRandomIntRange 覆盖负数区间、单点区间与非法区间（返回 0）。
 func TestRandomIntRange(t *testing.T) {
 	ranges := [][2]int64{{-10, -1}, {0, 0}, {5, 5}, {1, 10}, {-5, 5}}
 	for _, r := range ranges {
@@ -17,6 +18,7 @@ func TestRandomIntRange(t *testing.T) {
 	}
 }
 
+// TestWorkerNextIdUnique 回归：连续生成 10000 个雪花 ID 不重复，且 workerId 越界被拒绝。
 func TestWorkerNextIdUnique(t *testing.T) {
 	w, err := NewWorker(1)
 	if err != nil {

@@ -16,6 +16,7 @@ func TestTimeLayoutsAreValid(t *testing.T) {
 	}
 }
 
+// TestFormatWithMillisTemplates 验证两个毫秒模板的格式化结果精确到 3 位。
 func TestFormatWithMillisTemplates(t *testing.T) {
 	base := time.Date(2024, 5, 6, 7, 8, 9, 123000000, shanghaiLocation)
 
@@ -27,6 +28,7 @@ func TestFormatWithMillisTemplates(t *testing.T) {
 	}
 }
 
+// TestConvertDateToTime19 再次校验 19 位时间解析出的年月日与时分。
 func TestConvertDateToTime19(t *testing.T) {
 	got, err := ConvertDateToTime("2024-05-06 07:08:09")
 	if err != nil {

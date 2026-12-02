@@ -21,6 +21,7 @@ const BankStr = " "
 var (
 	// 预编译正则表达式，避免每次调用重复编译。
 	sqlInjectRe = regexp.MustCompile(constant.SqlSensitive)
+	// requestIDRe 校验 requestId：单段，或由点分隔的两段字母、数字、下划线、连字符。
 	requestIDRe = regexp.MustCompile(`^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$|^[a-zA-Z0-9_-]+$`)
 )
 

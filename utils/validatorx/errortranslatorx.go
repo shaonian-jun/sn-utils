@@ -23,6 +23,9 @@ func FormatError(format string, eParamsMap map[string]interface{}) error {
 	return errors.New(replacer.Replace(format))
 }
 
+// translationMap 是 validator 标签到中文错误模板的映射。
+// 模板中的 [paramName]/[paramVal]/[paramTag] 等占位符由 FormatError 替换；
+// 标签未直接命中时按字段 Kind 尝试 -string/-items/-number 变体，最终回退 default。
 var translationMap = map[string]string{
 	"default":   "参数[paramName]校验不通过，标签[paramTag]的错误描述未定义",
 	"required":  "参数[paramName]为必填字段，不能为空",
@@ -110,6 +113,8 @@ func translateJsonParseError(error *json.UnmarshalTypeError) string {
 	return fmt.Sprintf("JSON转换错误，参数对象'%+v'的'%+v'属性类型定义为'%+v',传入类型为'%+v'", error.Struct, error.Field, error.Type, error.Value)
 }
 
+// formatValidatorError 把单个 validator.FieldError 转为中文错误描述。
+// 标签未命中 translationMap 时按字段类型查变体，仍缺失则使用 default 模板。
 func formatValidatorError(fieldErr validator.FieldError) (errMsg string) {
 	paramVal := fieldErr.Value()
 	paramName := fieldErr.Field()

@@ -2,6 +2,7 @@ package mathx
 
 import "testing"
 
+// TestFloatRound 覆盖四舍五入、负数、0 位小数与负精度保持不变。
 func TestFloatRound(t *testing.T) {
 	cases := []struct {
 		in   float64
@@ -22,6 +23,7 @@ func TestFloatRound(t *testing.T) {
 	}
 }
 
+// TestFloatRoundSlice 验证批量舍入，并要求 nil 输入返回非 nil 空切片。
 func TestFloatRoundSlice(t *testing.T) {
 	got := FloatRoundSlice([]float64{1.234, 5.678}, 1)
 	if len(got) != 2 || got[0] != 1.2 || got[1] != 5.7 {
@@ -32,6 +34,7 @@ func TestFloatRoundSlice(t *testing.T) {
 	}
 }
 
+// TestTableSizeFor 验证容量向上取到 2 的幂。
 func TestTableSizeFor(t *testing.T) {
 	cases := map[int]int{3: 4, 4: 4, 5: 8, 16: 16}
 	for in, want := range cases {

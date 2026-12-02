@@ -640,3 +640,15 @@ func GetIpFromUrl(str string) string {
 func GetPortFromUrl(str string) string {
 	return string(portFromURLReg.Find([]byte(str)))
 }
+
+func CheckIp(ip string) bool {
+	addr := strings.Trim(ip, " ")
+	if len(addr) == 0 {
+		return false
+	}
+	regStr := `^(([1-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.)(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){2}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$`
+	if match, _ := regexp.MatchString(regStr, addr); match {
+		return true
+	}
+	return false
+}

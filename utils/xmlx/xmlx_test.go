@@ -6,11 +6,13 @@ import (
 	"testing"
 )
 
+// testConfig 是 XML 解析与序列化用例共用的数据模型。
 type testConfig struct {
 	Name string `xml:"name"`
 	Port int    `xml:"port"`
 }
 
+// TestParseXMLFillsObject 回归：必须填充调用方对象，而非解码到临时 interface{}。
 func TestParseXMLFillsObject(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.xml")
 	data := `<?xml version="1.0" encoding="UTF-8"?><config><name>abc</name><port>8080</port></config>`
@@ -27,6 +29,7 @@ func TestParseXMLFillsObject(t *testing.T) {
 	}
 }
 
+// TestSaveAndParseXMLRoundTrip 验证序列化后再解析可还原字段。
 func TestSaveAndParseXMLRoundTrip(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "out.xml")
 	in := testConfig{Name: "xyz", Port: 9090}
@@ -42,6 +45,7 @@ func TestSaveAndParseXMLRoundTrip(t *testing.T) {
 	}
 }
 
+// TestReadXmlObjByBytesGBK 验证声明为 GBK 编码的 XML 字节流可正常解析。
 func TestReadXmlObjByBytesGBK(t *testing.T) {
 	data := []byte(`<?xml version="1.0" encoding="GBK"?><config><name>abc</name></config>`)
 	var out testConfig

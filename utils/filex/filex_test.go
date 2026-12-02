@@ -8,6 +8,7 @@ import (
 	"testing"
 )
 
+// TestReadFileBytesMissingFile 回归：文件打开失败时应返回错误，不再对 nil 句柄 defer Close。
 func TestReadFileBytesMissingFile(t *testing.T) {
 	// 原实现在 err 判断前 defer nil *os.File，会空指针解引用。
 	if _, err := ReadFileBytes(filepath.Join(t.TempDir(), "missing.bin")); err == nil {
@@ -15,6 +16,7 @@ func TestReadFileBytesMissingFile(t *testing.T) {
 	}
 }
 
+// TestGetBetweenStr 覆盖正常提取、结束标记在前与标记缺失三种情形。
 func TestGetBetweenStr(t *testing.T) {
 	if got := GetBetweenStr("pre[value]post", "[", "]"); got != "value" {
 		t.Fatalf("got %q", got)
@@ -28,6 +30,7 @@ func TestGetBetweenStr(t *testing.T) {
 	}
 }
 
+// TestWriteToFileFlushes 验证 bufio 刷盘生效，且创建失败返回错误而非 panic。
 func TestWriteToFileFlushes(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "a.txt")
 	if err := WriteToFile(path, []byte("hello")); err != nil {
@@ -42,6 +45,7 @@ func TestWriteToFileFlushes(t *testing.T) {
 	}
 }
 
+// TestIsZipFileShortRead 验证短于 ZIP 头的文件被判为非 ZIP 且不报错。
 func TestIsZipFileShortRead(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "short.zip")
 	if err := os.WriteFile(path, []byte("PK"), 0600); err != nil {
@@ -53,6 +57,7 @@ func TestIsZipFileShortRead(t *testing.T) {
 	}
 }
 
+// TestIsTarArchiveShortFile 验证短于 tar 头的文件被判为非 tar 且不报错。
 func TestIsTarArchiveShortFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "short.tar")
 	if err := os.WriteFile(path, []byte("abc"), 0600); err != nil {
@@ -64,6 +69,7 @@ func TestIsTarArchiveShortFile(t *testing.T) {
 	}
 }
 
+// TestDeCompressRejectsZipSlip 回归：包含 ../ 的条目必须被拒绝，防止解压路径穿越。
 func TestDeCompressRejectsZipSlip(t *testing.T) {
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
@@ -84,6 +90,7 @@ func TestDeCompressRejectsZipSlip(t *testing.T) {
 	}
 }
 
+// TestDeCompressNormalEntry 回归：合法条目在修复路径判断后仍应正常解压。
 func TestDeCompressNormalEntry(t *testing.T) {
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)

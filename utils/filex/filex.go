@@ -176,6 +176,7 @@ func Write2File(filePath string, outPut []byte) error {
 
 // 解压炸弹防护：单文件 / 总解压大小 / 条目数上限（UncompressedSize64 可伪造，实际写入仍靠 LimitReader）
 const (
+	// maxZipEntryCount 限制单个压缩包的条目总数，防止解压炸弹。
 	maxZipEntryCount = 10000
 	maxZipFileSize   = 100 * 1024 * 1024 // 单文件最大 100MB
 	maxZipTotalSize  = 500 * 1024 * 1024 // 累计最大 500MB
@@ -262,6 +263,8 @@ func DeCompress(zipFile string, destDir string) error {
 	return nil
 }
 
+// compress 以空排除列表与 isRoot=true 调用 compressExInclude，
+// 提供不排除任何子目录的默认 zip 压缩行为。
 func compress(file *os.File, prefix string, zw *zip.Writer) error {
 	return compressExInclude(file, prefix, zw, nil, true)
 }

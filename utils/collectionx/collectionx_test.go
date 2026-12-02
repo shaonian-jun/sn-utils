@@ -5,6 +5,7 @@ import (
 	"testing"
 )
 
+// inner 用作 ToMap 嵌套结构体字段的测试数据。
 type inner struct {
 	Code string `json:"code"`
 }
@@ -19,6 +20,7 @@ type outer struct {
 	hidden string
 }
 
+// TestToMapNestedAndFollowingFields 回归：嵌套结构体位于首位时后续字段不再被 break 丢弃。
 func TestToMapNestedAndFollowingFields(t *testing.T) {
 	in := outer{Inner: inner{Code: "c"}, Name: "n", Age: 7, hidden: "x"}
 	got, err := ToMap(in, "json")
@@ -31,6 +33,7 @@ func TestToMapNestedAndFollowingFields(t *testing.T) {
 	}
 }
 
+// TestToMapPointerAndInvalidInput 覆盖指针入参，并要求 nil 指针与非结构体返回错误。
 func TestToMapPointerAndInvalidInput(t *testing.T) {
 	got, err := ToMap(&outer{Inner: inner{Code: "c"}, Name: "n"}, "json")
 	if err != nil {
@@ -47,6 +50,7 @@ func TestToMapPointerAndInvalidInput(t *testing.T) {
 	}
 }
 
+// TestMapUnionWithEmptySecondMap 回归：第二个 map 为空时不应返回空结果，冲突键由后者覆盖。
 func TestMapUnionWithEmptySecondMap(t *testing.T) {
 	x := map[string]string{"a": "1", "b": "2"}
 	got := MapUnion(x, map[string]string{})
@@ -59,6 +63,7 @@ func TestMapUnionWithEmptySecondMap(t *testing.T) {
 	}
 }
 
+// TestContainsFastDoesNotMutateInput 回归：查找过程不得就地排序修改入参切片。
 func TestContainsFastDoesNotMutateInput(t *testing.T) {
 	in := []string{"c", "a", "b"}
 	if !ContainsFast(in, "b") {
@@ -72,6 +77,7 @@ func TestContainsFastDoesNotMutateInput(t *testing.T) {
 	}
 }
 
+// TestReverseAny 验证切片反转，以及非集合类型与 nil 安全返回。
 func TestReverseAny(t *testing.T) {
 	s := []int{1, 2, 3}
 	ReverseAny(s)
@@ -83,6 +89,7 @@ func TestReverseAny(t *testing.T) {
 	ReverseAny(nil)
 }
 
+// TestSetOperations 覆盖 Unique/Intersect/Union/Difference 的基本结果与去重。
 func TestSetOperations(t *testing.T) {
 	if got := Unique([]int{1, 1, 2}); !reflect.DeepEqual(got, []int{1, 2}) {
 		t.Fatalf("Unique = %#v", got)

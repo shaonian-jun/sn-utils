@@ -84,16 +84,26 @@ dive    嵌套验证
 // 预编译业务校验正则，避免每次字段校验都重新编译。
 // CommonValidateReg 定义于 commonvalidateregx.go，包初始化按依赖顺序先完成赋值。
 var (
-	wordsAndNumberAndUnderlineRe                  = regexp.MustCompile(CommonValidateReg["WordsAndNumberAndUnderline"])
-	chineseAndEnglishAndWordsRe                   = regexp.MustCompile(CommonValidateReg["ChineseAndEnglishAndWords"])
-	chineseAndEnglishAndWordsAndUnderLineRe       = regexp.MustCompile(CommonValidateReg["ChineseAndEnglishAndWordsAndUnderLine"])
-	chineseAndEnglishAndNumberAndBracketRe        = regexp.MustCompile(CommonValidateReg["ChineseAndEnglishAndNumberAndBracket"])
-	wordsAndNumberAndEqualAndAddRe                = regexp.MustCompile(CommonValidateReg["WordsAndNumberAndEqualAndAdd"])
+	// wordsAndNumberAndUnderlineRe：仅字母、数字、下划线。
+	wordsAndNumberAndUnderlineRe = regexp.MustCompile(CommonValidateReg["WordsAndNumberAndUnderline"])
+	// chineseAndEnglishAndWordsRe：中文、英文与数字。
+	chineseAndEnglishAndWordsRe = regexp.MustCompile(CommonValidateReg["ChineseAndEnglishAndWords"])
+	// chineseAndEnglishAndWordsAndUnderLineRe：中英文、数字、下划线与括号。
+	chineseAndEnglishAndWordsAndUnderLineRe = regexp.MustCompile(CommonValidateReg["ChineseAndEnglishAndWordsAndUnderLine"])
+	// chineseAndEnglishAndNumberAndBracketRe：中英文、数字与括号。
+	chineseAndEnglishAndNumberAndBracketRe = regexp.MustCompile(CommonValidateReg["ChineseAndEnglishAndNumberAndBracket"])
+	// wordsAndNumberAndEqualAndAddRe：字母、数字、等号与加号。
+	wordsAndNumberAndEqualAndAddRe = regexp.MustCompile(CommonValidateReg["WordsAndNumberAndEqualAndAdd"])
+	// chineseAndEnglishAndWordsAndUnderLineAndDotRe：中英文、数字、下划线、括号与逗号。
 	chineseAndEnglishAndWordsAndUnderLineAndDotRe = regexp.MustCompile(CommonValidateReg["ChineseAndEnglishAndWordsAndUnderLineAndDot"])
-	maskAndIpAndGatewayRe                         = regexp.MustCompile(CommonValidateReg["MaskAndIpAndGateway"])
-	portCheckRe                                   = regexp.MustCompile(CommonValidateReg["PortCheck"])
-	wordsAndNumberRe                              = regexp.MustCompile(CommonValidateReg["WordsAndNumber"])
-	specialCharactersFilterRe                     = regexp.MustCompile(CommonValidateReg["SpecialCharactersFileter"])
+	// maskAndIpAndGatewayRe：点分十进制 IPv4 / 子网掩码 / 网关。
+	maskAndIpAndGatewayRe = regexp.MustCompile(CommonValidateReg["MaskAndIpAndGateway"])
+	// portCheckRe：1-65535 范围内的端口。
+	portCheckRe = regexp.MustCompile(CommonValidateReg["PortCheck"])
+	// wordsAndNumberRe：仅字母与数字。
+	wordsAndNumberRe = regexp.MustCompile(CommonValidateReg["WordsAndNumber"])
+	// specialCharactersFilterRe：命中 $、反引号、百分号、单引号等需过滤的特殊字符。
+	specialCharactersFilterRe = regexp.MustCompile(CommonValidateReg["SpecialCharactersFileter"])
 )
 
 // WordsAndNumberAndUnderline 校验字符串仅含字母、数字与下划线。

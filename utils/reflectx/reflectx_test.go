@@ -5,11 +5,13 @@ import (
 	"testing"
 )
 
+// sample 含导出与非导出字段，用于验证反射读取的可见性边界。
 type sample struct {
 	Name   string
 	hidden string
 }
 
+// TestGetFieldValueAcceptsValueStruct 回归：值结构体与指针结构体都可读取，不再无条件 Elem()。
 func TestGetFieldValueAcceptsValueStruct(t *testing.T) {
 	// 原实现无条件调用 Elem()，传入非指针结构体会 panic。
 	if got := GetFieldValue(sample{Name: "x"}, "Name"); got != "x" {
@@ -20,6 +22,7 @@ func TestGetFieldValueAcceptsValueStruct(t *testing.T) {
 	}
 }
 
+// TestGetFieldValueEdgeCases 覆盖缺失字段、非导出字段、nil、typed nil 与非结构体。
 func TestGetFieldValueEdgeCases(t *testing.T) {
 	if got := GetFieldValue(&sample{}, "Missing"); got != nil {
 		t.Fatalf("missing field = %#v", got)
@@ -39,6 +42,7 @@ func TestGetFieldValueEdgeCases(t *testing.T) {
 	}
 }
 
+// TestCheckHelpersWithNil 验证 nil 不被判定为任何有效类型，基础类型判定正常。
 func TestCheckHelpersWithNil(t *testing.T) {
 	if CheckString(nil) || CheckBool(nil) || CheckArray(nil) || CheckNumber(nil) {
 		t.Fatal("nil input should never be classified as a valid kind")
@@ -48,6 +52,7 @@ func TestCheckHelpersWithNil(t *testing.T) {
 	}
 }
 
+// TestGetFieldNameAndInArray 验证字段名枚举与 InArray 对非集合入参的安全处理。
 func TestGetFieldNameAndInArray(t *testing.T) {
 	got := GetFieldName(&sample{})
 	if !reflect.DeepEqual(got, []string{"Name", "hidden"}) {

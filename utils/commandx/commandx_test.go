@@ -7,6 +7,7 @@ import (
 	"testing"
 )
 
+// TestExecEcho 验证基础命令执行并去除输出首尾空白。
 func TestExecEcho(t *testing.T) {
 	out, err := Exec("echo hello")
 	if err != nil {
@@ -29,6 +30,7 @@ func TestExecRsFillsAllPlaceholders(t *testing.T) {
 	}
 }
 
+// TestExecCommandStripsLineBreaks 回归：Windows CRLF 输出中的 \r 也应被清除。
 func TestExecCommandStripsLineBreaks(t *testing.T) {
 	// Windows 的 cmd 输出 CRLF，修复前只去掉 \n 会残留 \r。
 	if got := ExecCommand("echo hi"); got != "hi" {
@@ -36,6 +38,7 @@ func TestExecCommandStripsLineBreaks(t *testing.T) {
 	}
 }
 
+// TestExecWithTimeOut 验证带超时命令的正常输出；并行环境下 cmd.exe 冷启动超时会显式跳过。
 func TestExecWithTimeOut(t *testing.T) {
 	out, err := ExecWithTimeOut("echo timeout-ok")
 	// Windows 并行运行多个测试包时，cmd.exe 冷启动可能超过函数的固定 2 秒超时；

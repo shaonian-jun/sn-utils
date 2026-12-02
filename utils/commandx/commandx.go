@@ -22,6 +22,8 @@ func shellCommand(execCmd string) *exec.Cmd {
 	return exec.Command("/bin/bash", "-c", execCmd)
 }
 
+// shellCommandContext 按运行平台选择带 ctx 的命令解释器。
+// 供 ExecWithTimeOut 使用：超时时由 context 取消并终止子进程。
 func shellCommandContext(ctx context.Context, execCmd string) *exec.Cmd {
 	if runtime.GOOS == "windows" {
 		return exec.CommandContext(ctx, "cmd.exe", "/C", execCmd)
