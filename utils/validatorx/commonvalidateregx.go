@@ -17,4 +17,5 @@ var CommonValidateReg = map[string]string{
 	"wnl":                                         `^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$|^[a-zA-Z0-9_-]+$`,
 	"SqlSensitive":                                constant.SqlSensitive,
 	"Base64":                                      "^[A-Za-z0-9+/]*={0,2}$",
+	"vsmName":                                     "^[\u4E00-\u9FA5\uff08\uff09A-Za-z0-9_().-]+$", //中文英文数字下划线括号
 }
