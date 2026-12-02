@@ -1,4 +1,4 @@
-// Package sys 提供设备标识、MAC 地址与运行环境探测工具。
+// Package sysx 提供设备标识、MAC 地址与运行环境探测工具。
 package sysx
 
 import (

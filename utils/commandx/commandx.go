@@ -1,4 +1,4 @@
-// Package command 封装跨平台系统命令执行，支持超时、组合输出与模板参数。
+// Package commandx 封装跨平台系统命令执行，支持超时、组合输出与模板参数。
 package commandx
 
 import (
@@ -47,7 +47,8 @@ func ExecWithCombinedOutput(execCmd string) ([]byte, error) {
 	return shellCommand(execCmd).CombinedOutput()
 }
 
-// ExecWithTimeOut 执行命令，超时时间为 2 秒；超时仍返回已产生的输出与错误。
+// ExecWithTimeOut 执行命令，超时时间为 2 秒。
+// 超时时返回 context.DeadlineExceeded 而非底层 exit status，便于调用方区分超时与命令失败。
 func ExecWithTimeOut(execCmd string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
@@ -55,13 +56,12 @@ func ExecWithTimeOut(execCmd string) ([]byte, error) {
 	out, err := shellCommandContext(ctx, execCmd).Output()
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
 		logrus.Errorln("Command timed out")
-		return out, err
+		return out, ctx.Err()
 	}
-	logrus.Println("Output:", string(out))
+	logrus.Debugln("Output:", string(out))
 	if err != nil {
 		logrus.Errorln("Non-zero exit code:", err)
 	}
-
 	return out, err
 }
 

@@ -1,10 +1,11 @@
-// Package collection 提供切片与 map 的去重、集合运算及结构体转 map 等通用操作。
+// Package collectionx 提供切片与 map 的去重、集合运算及结构体转 map 等通用操作。
 package collectionx
 
 import (
 	"fmt"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -279,4 +280,30 @@ func TrimSpaceAndFilter(arr []string) []string {
 		}
 	}
 	return result
+}
+
+// IsEmptyMap 判断map是否为空
+func IsEmptyMap[K comparable, V any](m map[K]V) bool {
+	return len(m) == 0
+}
+
+// MapContainsKey 判断map是否包含key
+func MapContainsKey[K comparable, V any](m map[K]V, key K) bool {
+	_, ok := m[key]
+	return ok
+}
+
+// IntJoin 用 sep 连接整数切片；空切片返回空字符串。
+func IntJoin(arr []int, sep string) string {
+	if len(arr) == 0 {
+		return ""
+	}
+
+	var sb strings.Builder
+	sb.WriteString(strconv.Itoa(arr[0]))
+	for _, v := range arr[1:] {
+		sb.WriteString(sep)
+		sb.WriteString(strconv.Itoa(v))
+	}
+	return sb.String()
 }

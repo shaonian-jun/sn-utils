@@ -1,4 +1,4 @@
-// Package random 提供密码学安全随机数与雪花算法 ID 生成器。
+// Package randomx 提供密码学安全随机数与雪花算法 ID 生成器。
 package randomx
 
 import (

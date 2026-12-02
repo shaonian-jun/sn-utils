@@ -1,4 +1,4 @@
-// Package ssh 封装 SSH 客户端连接与会话管理。
+// Package sshx 封装 SSH 客户端连接与会话管理。
 package sshx
 
 import (

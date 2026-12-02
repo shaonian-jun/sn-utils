@@ -1,4 +1,4 @@
-// Package file 提供文件读写、目录操作、ZIP 压缩解压（含路径穿越防护）与文件名校验。
+// Package filex 提供文件读写、目录操作、ZIP 压缩解压（含路径穿越防护）与文件名校验。
 package filex
 
 import (
@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/rand"
+	"mime/multipart"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -15,6 +17,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/pkg/errors"
 	"github.com/shaonian-jun/sn-utils/utils/constant"
 	"github.com/shaonian-jun/sn-utils/utils/datex"
@@ -571,7 +574,59 @@ func IsNonRootPath(path string) bool {
 	return !hasParentDirSegment(path)
 }
 
+// TimeAndRandName 生成「时间戳 + 4 位随机数」形式的文件名前缀。
+// 原实现只返回时间戳、不含任何随机部分，同一毫秒内多次调用会重名；
+// 此处补齐随机后缀，使函数名与行为一致。
 func TimeAndRandName() string {
-	timestr := datex.FormatWithTemp(time.Now(), datex.TimeTemplate_YYYYMMDDHHmmSSsss)
-	return timestr
+	return fmt.Sprintf("%s_%04d",
+		datex.FormatWithTemp(time.Now(), datex.TimeTemplate_YYYYMMDDHHmmSSsss),
+		rand.Intn(10000))
+}
+
+// ReadFileFromCtx 读取请求中的文件内容
+func ReadFileFromCtx(ctx *gin.Context, dstFileTmpPath string) ([]byte, error) {
+	ctx.Header("Content-Type", "text/plain;charset=utf-8")
+
+	//获取升级包数据文件
+	packName, err := ctx.FormFile("packName")
+	if err != nil {
+		logrus.Errorf("ImageBuild error %s", err.Error())
+		return nil, err
+	}
+	if err = CheckUploadFileName(packName); err != nil {
+		return nil, err
+	}
+
+	if err = ctx.SaveUploadedFile(packName, dstFileTmpPath); err != nil {
+		logrus.Errorf("ImageBuild to save error %s", err.Error())
+		return nil, err
+	}
+	fileBytes, err := ReadFileBytes(dstFileTmpPath)
+	if err != nil {
+		logrus.Errorf("ReadFileBytes error,error:[%v]\n", err)
+		return nil, err
+	}
+	return fileBytes, nil
+}
+
+// CheckUploadFileName 校验上传文件头中的 Filename（路径穿越）
+func CheckUploadFileName(fh *multipart.FileHeader) error {
+	if fh == nil {
+		return errors.New("文件不能为空")
+	}
+	return CheckNoPathTraversal(fh.Filename)
+}
+
+// CheckNoPathTraversal 拒绝含 ../、./、/、\ 等路径穿越字符的文件名
+func CheckNoPathTraversal(fileName string) error {
+	name := strings.TrimSpace(fileName)
+	if name == "" {
+		return errors.New("文件名不能为空")
+	}
+	if name == "." || name == ".." ||
+		strings.Contains(name, "..") || strings.Contains(name, "./") || strings.ContainsAny(name, `/\`) {
+		logrus.Errorf("file_util>>>>>> path traversal in fileName: [%s]", fileName)
+		return errors.New("文件名包含非法路径字符")
+	}
+	return nil
 }

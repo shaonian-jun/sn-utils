@@ -1,4 +1,4 @@
-// Package env 基于 .env 文件读写本地环境变量配置。
+// Package envx 基于 .env 文件读写本地环境变量配置。
 package envx
 
 import (

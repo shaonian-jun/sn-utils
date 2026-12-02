@@ -14,6 +14,14 @@ import (
 	"github.com/shaonian-jun/sn-utils/utils/reflectx"
 )
 
+// 预编译正则，避免每次调用都重新编译；正则文本与原实现保持一致。
+var (
+	ipv4Reg        = regexp.MustCompile(`^(([1-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.)(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){2}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$`)
+	validDomainReg = regexp.MustCompile(`^(?i)([a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]\.)+[a-zA-Z]{2,}$`)
+	ipFromURLReg   = regexp.MustCompile(`\d+\.\d+\.\d+\.\d+`)
+	portFromURLReg = regexp.MustCompile(`\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d{1,5}`)
+)
+
 // 验证接口
 type Validator interface {
 	Validate(params map[string]interface{}, val reflect.Value, args ...string) (bool, error)
@@ -610,20 +618,12 @@ func (self *UniqueValidator) Validate(params map[string]interface{}, val reflect
 
 // ValidateIp 用正则校验点分十进制 IPv4 地址（每段 0-255）。
 func ValidateIp(ip string) bool {
-	addr := strings.Trim(ip, " ")
-	regStr := `^(([1-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.)(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){2}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$`
-	if match, _ := regexp.MatchString(regStr, addr); match {
-		return true
-	}
-	return false
+	return ipv4Reg.MatchString(strings.Trim(ip, " "))
 }
 
 // IsValidDomain 检查给定字符串是否为有效的域名
 func IsValidDomain(domain string) bool {
-	// 域名正则表达式
-	re := `^(?i)([a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]\.)+[a-zA-Z]{2,}$`
-	validDomain := regexp.MustCompile(re)
-	return validDomain.MatchString(domain)
+	return validDomainReg.MatchString(domain)
 }
 
 // IsValidPort 判断整数端口是否在 1-65535 范围内。
@@ -631,19 +631,12 @@ func IsValidPort(port int) bool {
 	return 0 < port && port <= 65535
 }
 
-// GetIpFromUrl 获取ip地址
+// GetIpFromUrl 从字符串中提取首个点分十进制 IP 片段；未匹配时返回空字符串。
 func GetIpFromUrl(str string) string {
-	regstr := `\d+\.\d+\.\d+\.\d+`   //两个及两个以上空格的正则表达式
-	reg, _ := regexp.Compile(regstr) //编译正则表达式
-	ip := reg.Find([]byte(str))
-	return string(ip)
+	return string(ipFromURLReg.Find([]byte(str)))
 }
 
-// GetPortFromUrl 从字符串中提取形如 IP:端口 的首个片段。
+// GetPortFromUrl 从字符串中提取形如 IP:端口 的首个片段；未匹配时返回空字符串。
 func GetPortFromUrl(str string) string {
-	//截取ip
-	regstr := `\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d{1,5}`
-	reg, _ := regexp.Compile(regstr) //编译正则表达式
-	bufs := reg.Find([]byte(str))
-	return string(bufs)
+	return string(portFromURLReg.Find([]byte(str)))
 }

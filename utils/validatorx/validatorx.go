@@ -1,4 +1,4 @@
-// Package validator 提供基于结构体 tag 的字段校验框架，以及 go-playground/validator 错误信息中文化。
+// Package validatorx 提供基于结构体 tag 的字段校验框架，以及 go-playground/validator 错误信息中文化。
 package validatorx
 
 import (

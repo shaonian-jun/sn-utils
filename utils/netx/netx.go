@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/go-ping/ping"
 	"github.com/shaonian-jun/sn-utils/utils/constant"
 	"github.com/shaonian-jun/sn-utils/utils/validatorx"
@@ -534,4 +535,22 @@ func appendIPNet(slice []net.IPNet, element net.IPNet) []net.IPNet {
 		return slice
 	}
 	return append(slice, element)
+}
+
+// GetClientIp 解析 HTTP 客户端 IP，顺序与访问日志一致：
+// X-Real-IP → X-Forwarded-For（多段时取最左，即原始客户端）→ Gin ClientIP()。
+// 独立 util 包，避免放入 addr_util 引发 setting ↔ logging 循环依赖。
+// 注意：前两个请求头可由客户端伪造，仅适用于请求必经可信反向代理的场景；
+// 直连公网时应改用 c.ClientIP() 或连接远端地址。
+func GetClientIp(c *gin.Context) string {
+	if ip := strings.TrimSpace(c.GetHeader(constant.XRealIP)); ip != "" {
+		return ip
+	}
+	if xff := strings.TrimSpace(c.GetHeader(constant.XForwardedFor)); xff != "" {
+		if i := strings.Index(xff, ","); i >= 0 {
+			return strings.TrimSpace(xff[:i])
+		}
+		return xff
+	}
+	return c.ClientIP()
 }

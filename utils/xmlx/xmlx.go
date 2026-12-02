@@ -1,4 +1,4 @@
-// Package xml 提供 XML 文件与字节流的序列化、反序列化及编码转换。
+// Package xmlx 提供 XML 文件与字节流的序列化、反序列化及编码转换。
 package xmlx
 
 import (

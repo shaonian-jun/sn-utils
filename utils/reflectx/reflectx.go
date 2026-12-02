@@ -301,3 +301,8 @@ func CheckNumber(v interface{}, args ...interface{}) (ok bool) {
 	ok = kind == t
 	return
 }
+
+// IsString 是否是字符串类型
+func IsString(str any) bool {
+	return reflect.TypeOf(str).Kind() != reflect.String
+}

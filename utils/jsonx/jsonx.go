@@ -1,4 +1,4 @@
-// Package json_util 提供 JSON 与 map/结构体互转及 JSON 文件读写工具。
+// Package jsonx 提供 JSON 与 map/结构体互转及 JSON 文件读写工具。
 package jsonx
 
 import (
@@ -12,6 +12,13 @@ import (
 	"github.com/shaonian-jun/sn-utils/utils/constant"
 	"github.com/sirupsen/logrus"
 )
+
+// IsJSON 判断字符串是否为合法的 JSON 值。
+// 解码目标为 json.RawMessage，因此对象、数组、字符串、数字、布尔与 null 均返回 true。
+func IsJSON(str string) bool {
+	var js json.RawMessage
+	return json.Unmarshal([]byte(str), &js) == nil
+}
 
 // JSONToMap json转map函数，通用。
 // 解析失败返回 nil 而不 panic；需要错误详情时请直接使用 json.Unmarshal。

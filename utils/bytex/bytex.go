@@ -10,6 +10,24 @@ import (
 	"golang.org/x/text/transform"
 )
 
+// IsEmpty 检查字节切片是否为空(不区分nil和空切片)
+func IsEmpty(b []byte) bool {
+	return b == nil || len(b) == 0
+}
+
+// IsNotEmpty 检查给定的字节切片是否不为空。
+// 该函数通过调用 IsEmpty 函数并返回其相反的布尔结果来判断。
+// 参数:
+//
+//	b []byte - 待检查的字节切片。
+//
+// 返回值:
+//
+//	bool - 如果字节切片不为空，则返回 true；否则返回 false。
+func IsNotEmpty(b []byte) bool {
+	return !IsEmpty(b)
+}
+
 // Combine 按顺序拼接多个字节切片，不插入分隔符。
 func Combine(pBytes ...[]byte) []byte {
 	return bytes.Join(pBytes, nil)

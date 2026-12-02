@@ -45,4 +45,9 @@ const (
 const (
 	// LocalHostIPv4Str 回环IPv4地址
 	LocalHostIPv4Str = "127.0.0.1"
+	// XRealIP X-Real-IP 头部获取真实 IP
+	XRealIP = "X-Real-IP"
+
+	// XForwardedFor X-Forwarded-For 头部
+	XForwardedFor = "X-Forwarded-For"
 )

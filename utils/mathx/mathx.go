@@ -3,6 +3,8 @@ package mathx
 
 import (
 	"math"
+	"math/big"
+	"math/bits"
 	"strconv"
 )
 
@@ -46,4 +48,31 @@ func TableSizeFor(cap int) int {
 		return math.MaxInt32
 	}
 	return n + 1
+}
+
+// _S 是 big.Word 的字节数，用于按字长展开大整数。
+var _S = bits.UintSize / 8
+
+// Bytes 把大整数按 big.Word 字长展开为大端字节序列，nil 返回 nil。
+// 返回长度按机器字长对齐（例如值为 1 时仍返回 8 字节），
+// 与 big.Int.FillBytes 按有效位截断的语义不同。
+func Bytes(x *big.Int) []byte {
+	if x == nil {
+		return nil
+	}
+	buf := make([]byte, len(x.Bits())*_S)
+	bytes(x, buf)
+	return buf
+}
+
+// bytes 把 x 的每个字按小端写入 buf 尾部，最终形成大端序结果。
+func bytes(x *big.Int, buf []byte) {
+	i := len(buf)
+	for _, d := range x.Bits() {
+		for j := 0; j < _S; j++ {
+			i--
+			buf[i] = byte(d)
+			d >>= 8
+		}
+	}
 }
