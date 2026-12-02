@@ -7,7 +7,6 @@ import (
 
 	"github.com/gin-gonic/gin/binding"
 	"github.com/go-playground/validator/v10"
-	"github.com/sirupsen/logrus"
 )
 
 /**
@@ -221,36 +220,49 @@ var Base64Func validator.Func = func(fl validator.FieldLevel) bool {
 // RegisterValidators 把自定义校验规则注册到 gin 的 binding.Validator 引擎。
 // 引擎类型不符或单条规则注册失败时记录错误日志，其余规则继续注册。
 func RegisterValidators() {
-	engine, ok := binding.Validator.Engine().(*validator.Validate)
-	if !ok {
-		logrus.Error("RegisterValidators: 无法获取 *validator.Validate 引擎")
-		return
+
+	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
+		//v.RegisterValidation("test", test)
+		v.RegisterValidation("WordsAndNumberAndUnderline", WordsAndNumberAndUnderline)
+		v.RegisterValidation("ChineseAndEnglishAndWords", ChineseAndEnglishAndWords)
+		v.RegisterValidation("ChineseAndEnglishAndWordsAndUnderLine", ChineseAndEnglishAndWordsAndUnderLine)
+		v.RegisterValidation("ChineseAndEnglishAndNumberAndBracket", ChineseAndEnglishAndNumberAndBracket)
+		v.RegisterValidation("WordsAndNumberAndEqualAndAdd", WordsAndNumberAndEqualAndAdd)
+		v.RegisterValidation("ChineseAndEnglishAndWordsAndUnderLineAndDot", ChineseAndEnglishAndWordsAndUnderLineAndDot)
+		v.RegisterValidation("MaskAndIpAndGateway", MaskAndIpAndGateway)
+		v.RegisterValidation("PortCheck", PortCheck)
+		v.RegisterValidation("WordsAndNumber", WordsAndNumber)
+		v.RegisterValidation("SpecialCharactersFileter", SpecialFileter)
+		v.RegisterValidation("LogLevelType", LogLevelType)
+		v.RegisterValidation("KeyPairType", KeyPairType)
+		v.RegisterValidation("vsmName", vsmName)
+		v.RegisterValidation("wn", wn)
+		v.RegisterValidation("wnl", wnlFunc)
+		v.RegisterValidation("notSpecialStr", notSpecialStrFunc)
+		v.RegisterValidation("SqlSensitive", SqlSensitiveFunc)
+		v.RegisterValidation("Base64", Base64Func)
 	}
-	registrations := []struct {
-		tag string
-		fn  validator.Func
-	}{
-		{"WordsAndNumberAndUnderline", WordsAndNumberAndUnderline},
-		{"ChineseAndEnglishAndWords", ChineseAndEnglishAndWords},
-		{"ChineseAndEnglishAndWordsAndUnderLine", ChineseAndEnglishAndWordsAndUnderLine},
-		{"ChineseAndEnglishAndNumberAndBracket", ChineseAndEnglishAndNumberAndBracket},
-		{"WordsAndNumberAndEqualAndAdd", WordsAndNumberAndEqualAndAdd},
-		{"ChineseAndEnglishAndWordsAndUnderLineAndDot", ChineseAndEnglishAndWordsAndUnderLineAndDot},
-		{"MaskAndIpAndGateway", MaskAndIpAndGateway},
-		{"PortCheck", PortCheck},
-		{"WordsAndNumber", WordsAndNumber},
-		{"SpecialCharactersFileter", SpecialFileter},
-		{"LogLevelType", LogLevelType},
-		{"KeyPairType", KeyPairType},
-		{"wnl", wnlFunc},
-		{"SqlSensitive", SqlSensitiveFunc},
-		{"Base64", Base64Func},
+}
+
+var notSpecialStrFunc validator.Func = func(fl validator.FieldLevel) bool {
+	if username, ok := fl.Field().Interface().(string); ok {
+		return regexp.MustCompile(CommonValidateReg["notSpecialStr"]).MatchString(username)
 	}
-	for _, r := range registrations {
-		if err := engine.RegisterValidation(r.tag, r.fn); err != nil {
-			logrus.Errorf("RegisterValidators: 注册规则 %s 失败: %v", r.tag, err)
-		}
+	return false
+}
+var wn validator.Func = func(fl validator.FieldLevel) bool {
+	if username, ok := fl.Field().Interface().(string); ok {
+		return regexp.MustCompile(CommonValidateReg["wn"]).MatchString(username)
 	}
+	return false
+}
+
+// 定义自定义验证函数
+var vsmName validator.Func = func(fl validator.FieldLevel) bool {
+	if username, ok := fl.Field().Interface().(string); ok {
+		return regexp.MustCompile(CommonValidateReg["vsmName"]).MatchString(username)
+	}
+	return false
 }
 
 // CheckSQLCharacter 判断字符串是否命中 SQL 敏感关键字/字符。
