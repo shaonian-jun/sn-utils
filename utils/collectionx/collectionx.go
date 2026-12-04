@@ -307,3 +307,13 @@ func IntJoin(arr []int, sep string) string {
 	}
 	return sb.String()
 }
+
+// IsContain 是否包含某字段
+func IsContain(items []string, item string) bool {
+	for _, eachItem := range items {
+		if eachItem == item {
+			return true
+		}
+	}
+	return false
+}

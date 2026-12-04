@@ -62,16 +62,6 @@ var numberMap = map[reflect.Kind]Kind{
 	reflect.Float64: FLOAT_KIND,
 }
 
-// IsContain 是否包含某字段
-func IsContain(items []string, item string) bool {
-	for _, eachItem := range items {
-		if eachItem == item {
-			return true
-		}
-	}
-	return false
-}
-
 // GetFieldName 获取结构体中字段的名称
 func GetFieldName(structName interface{}) []string {
 	if structName == nil {
