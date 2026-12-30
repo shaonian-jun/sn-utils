@@ -593,17 +593,26 @@ func ReadFileFromCtx(ctx *gin.Context, dstFileTmpPath string) ([]byte, error) {
 	//获取升级包数据文件
 	packName, err := ctx.FormFile("packName")
 	if err != nil {
-		logrus.Errorf("ImageBuild error %s", err.Error())
+		logrus.Errorf("ReadFileFromCtx error %s", err.Error())
 		return nil, err
 	}
 	if err = CheckUploadFileName(packName); err != nil {
 		return nil, err
 	}
-
-	if err = ctx.SaveUploadedFile(packName, dstFileTmpPath); err != nil {
-		logrus.Errorf("ImageBuild to save error %s", err.Error())
-		return nil, err
+	//解决tmp目录被SaveUploadedFile方法改成750权限问题，2026年12月30日10:57:58
+	if strings.HasPrefix(dstFileTmpPath, "/tmp") {
+		var mode os.FileMode = 0o1777
+		if err = ctx.SaveUploadedFile(packName, dstFileTmpPath, mode); err != nil {
+			logrus.Errorf("ReadFileFromCtx to save error %s", err.Error())
+			return nil, err
+		}
+	} else {
+		if err = ctx.SaveUploadedFile(packName, dstFileTmpPath); err != nil {
+			logrus.Errorf("ReadFileFromCtx to save error %s", err.Error())
+			return nil, err
+		}
 	}
+
 	fileBytes, err := ReadFileBytes(dstFileTmpPath)
 	if err != nil {
 		logrus.Errorf("ReadFileBytes error,error:[%v]\n", err)
